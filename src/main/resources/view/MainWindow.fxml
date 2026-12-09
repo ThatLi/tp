@@ -3,9 +3,12 @@
 <?import javafx.scene.Scene?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -34,7 +37,16 @@
         <StackPane styleClass="student-background" minHeight="0" VBox.vgrow="ALWAYS">
           <Region styleClass="student-background-band" maxHeight="80" StackPane.alignment="TOP_LEFT"
                   mouseTransparent="true" />
-          <StackPane fx:id="personListPanelPlaceholder" styleClass="student-list-container" minHeight="0" />
+          <GridPane styleClass="display-layout" minHeight="0">
+            <columnConstraints>
+              <ColumnConstraints percentWidth="39.56" minWidth="0" />
+              <ColumnConstraints percentWidth="60.44" minWidth="0" />
+            </columnConstraints>
+            <ScrollPane fx:id="detailCardPlaceholder" styleClass="detail-scroll" fitToWidth="true" fitToHeight="true"
+                        hbarPolicy="NEVER" minWidth="0" minHeight="0" GridPane.vgrow="ALWAYS" />
+            <StackPane fx:id="personListPanelPlaceholder" minWidth="0" minHeight="0"
+                       GridPane.columnIndex="1" GridPane.vgrow="ALWAYS" />
+          </GridPane>
         </StackPane>
         <StackPane fx:id="commandBoxPlaceholder" styleClass="command-container" />
         <HBox styleClass="bottom-bar" alignment="CENTER_LEFT">

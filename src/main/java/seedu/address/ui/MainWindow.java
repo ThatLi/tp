@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
@@ -13,6 +14,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
@@ -28,6 +30,7 @@ import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.OutstandingAmount;
+import seedu.address.model.person.Person;
 import seedu.address.model.sort.SortOrder;
 
 /**
@@ -58,6 +61,12 @@ public class MainWindow extends UiPart<Stage> {
     private HelpWindow helpWindow;
     private CommandBox commandBox;
     private boolean subjectGroupsShown;
+    private final StudentDetailCard detailCard = new StudentDetailCard();
+    private Person selectedPerson;
+    private Consumer<Person> selectRow = person -> { };
+
+    @FXML
+    private ScrollPane detailCardPlaceholder;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -138,6 +147,7 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
+        detailCardPlaceholder.setContent(detailCard.getRoot());
         refreshPersonList(ListPresentation.CONTACTS, false);
 
         resultDisplay = new ResultDisplay();
@@ -261,6 +271,7 @@ public class MainWindow extends UiPart<Stage> {
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
             refreshPersonList(commandResult.getListPresentation(), isListCommand(commandText));
+            commandResult.getPersonToView().ifPresent(this::showSelectedPerson);
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
@@ -294,29 +305,45 @@ public class MainWindow extends UiPart<Stage> {
         }
         if (subjectGroupsShown) {
             SubjectGroupPanel subjectGroupPanel = logic.getSortOrder().equals(SortOrder.NONE)
-                    ? new SubjectGroupPanel(logic.getFilteredPersonList())
-                    : new SubjectGroupPanel(logic.getFilteredPersonList(), logic.getLessonRows());
+                    ? new SubjectGroupPanel(logic.getFilteredPersonList(), this::showSelectedPerson)
+                    : new SubjectGroupPanel(logic.getFilteredPersonList(), logic.getLessonRows(),
+                            this::showSelectedPerson);
             personListPanelPlaceholder.getChildren().setAll(subjectGroupPanel.getRoot());
+            selectRow = subjectGroupPanel::selectPerson;
         } else {
             refreshUngroupedList();
         }
+        Person current = logic.getFilteredPersonList().stream()
+                .filter(person -> selectedPerson != null && person.isSamePerson(selectedPerson)).findFirst()
+                .orElse(logic.getFilteredPersonList().isEmpty() ? null : logic.getFilteredPersonList().get(0));
+        showSelectedPerson(current);
         if (updateSummary) {
             showListSummary();
         }
     }
 
+    private void showSelectedPerson(Person person) {
+        if (!Objects.equals(selectedPerson, person)) {
+            selectedPerson = person;
+            detailCard.showPerson(person);
+        }
+        selectRow.accept(person);
+    }
+
     private void refreshUngroupedList() {
         if (logic.getSortOrder().hasLessonSlot()) {
-            LessonListPanel lessonListPanel = new LessonListPanel(logic.getStudentRows());
+            LessonListPanel lessonListPanel = new LessonListPanel(logic.getStudentRows(), this::showSelectedPerson);
             personListPanelPlaceholder.getChildren().setAll(lessonListPanel.getRoot());
+            selectRow = lessonListPanel::selectPerson;
             personListPanel = null;
         } else {
             if (personListPanel == null) {
-                personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+                personListPanel = new PersonListPanel(logic.getFilteredPersonList(), this::showSelectedPerson);
             }
             if (!personListPanelPlaceholder.getChildren().contains(personListPanel.getRoot())) {
                 personListPanelPlaceholder.getChildren().setAll(personListPanel.getRoot());
             }
+            selectRow = personListPanel::selectPerson;
         }
     }
 }

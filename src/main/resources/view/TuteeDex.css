@@ -176,6 +176,15 @@
 .result-display .scroll-bar:vertical .track { -fx-background-color: #bfbfbf; -fx-background-insets: 0; }
 .result-display .scroll-bar:vertical .thumb { -fx-background-color: #7f7f7f; }
 
+/* Display columns retain the wireframe's 269:411 width ratio (Figma 24:436). */
+.display-layout { -fx-padding: 3 18 0 11; -fx-hgap: 16; }
+.detail-scroll, .detail-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.detail-scroll { -fx-padding: 3 0 0; }
+.detail-scroll .scroll-bar:vertical { -fx-pref-width: 5; }
 .student-detail-card {
     /* Width follows the column; text and section heights remain independent of window width. */
     -fx-background-color: black;
