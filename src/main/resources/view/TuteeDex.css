@@ -228,3 +228,4 @@
     -fx-background-color: linear-gradient(to right, #94ef18 0%, #94ef18 45%, black 45%, black 55%,
         #94ef18 55%, #94ef18 77%, black 77%, black 87%, #94ef18 87%);
 }
+.subject-student-row:focused .person-card { -fx-border-color: #94ef18; }

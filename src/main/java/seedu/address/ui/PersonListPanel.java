@@ -1,5 +1,6 @@
 package seedu.address.ui;
 
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
@@ -24,9 +25,26 @@ public class PersonListPanel extends UiPart<Region> {
      * Creates a {@code PersonListPanel} with the given {@code ObservableList}.
      */
     public PersonListPanel(ObservableList<Person> personList) {
+        this(personList, person -> { });
+    }
+
+    /** Creates a live list that reports mouse and keyboard selection. */
+    public PersonListPanel(ObservableList<Person> personList, Consumer<Person> onSelection) {
         super(FXML);
+        personListView.getSelectionModel().selectedItemProperty().addListener((observable, oldPerson, person) ->
+                onSelection.accept(person));
         personListView.setItems(personList);
         personListView.setCellFactory(listView -> new PersonListViewCell());
+    }
+
+    /** Selects and reveals the student requested by the detail card. */
+    public void selectPerson(Person person) {
+        if (!java.util.Objects.equals(personListView.getSelectionModel().getSelectedItem(), person)) {
+            personListView.getSelectionModel().select(person);
+            if (person != null) {
+                personListView.scrollTo(person);
+            }
+        }
     }
 
     /**
