@@ -175,3 +175,56 @@
 .result-display .scroll-bar:vertical { -fx-pref-width: 5; -fx-background-color: #bfbfbf; }
 .result-display .scroll-bar:vertical .track { -fx-background-color: #bfbfbf; -fx-background-insets: 0; }
 .result-display .scroll-bar:vertical .thumb { -fx-background-color: #7f7f7f; }
+
+.student-detail-card {
+    /* Width follows the column; text and section heights remain independent of window width. */
+    -fx-background-color: black;
+    -fx-padding: 4.921 8.235;
+    -fx-min-height: 360;
+    -fx-pref-height: 360;
+    -fx-max-height: infinity;
+    -fx-min-width: 0;
+}
+.student-detail-card .label {
+    -fx-font-family: "Pixel Code Regular";
+    -fx-font-size: 24.704px;
+    -fx-text-fill: black;
+    -fx-font-weight: normal;
+}
+.detail-header { -fx-padding: 0 4.117; -fx-alignment: center-left; }
+.detail-header, .detail-header .label { -fx-min-height: 32.939; -fx-pref-height: 32.939; -fx-max-height: 32.939; }
+.student-detail-card .detail-name, .student-detail-card .detail-empty { -fx-text-fill: white; }
+.student-detail-card .balance-owed { -fx-text-fill: #ff5248; }
+.student-detail-card .balance-paid { -fx-text-fill: #94ef18; }
+.detail-fields { -fx-background-color: white; -fx-padding: 4.117; }
+.detail-row { -fx-alignment: top-left; }
+.detail-value { -fx-min-height: 32.939; -fx-pref-height: 32.939; }
+.detail-address {
+    -fx-min-height: 65.878; -fx-pref-height: 65.878; -fx-max-height: 65.878;
+    /* The bundled font has 37px line boxes at this size; fit two in the 66px address slot. */
+    -fx-line-spacing: -9;
+}
+.detail-icon {
+    -fx-background-color: #4a4a4a;
+    -fx-min-width: 32.939; -fx-pref-width: 32.939; -fx-max-width: 32.939;
+    -fx-min-height: 32.939; -fx-pref-height: 32.939; -fx-max-height: 32.939;
+}
+.detail-subjects { -fx-min-height: 90.582; -fx-pref-height: 90.582; -fx-max-height: 90.582; }
+.detail-subject { -fx-background-color: #08b57b; -fx-padding: 4.117; }
+.detail-subject .detail-icon { -fx-background-color: #d9d9d9; }
+.detail-tag {
+    -fx-background-color: #94ef18; -fx-padding: 4.117;
+    -fx-min-width: 0; -fx-pref-width: 98.816; -fx-max-width: infinity;
+    -fx-min-height: 41.173; -fx-pref-height: 41.173; -fx-max-height: 41.173;
+}
+.subject-overflow {
+    -fx-min-height: 37.056; -fx-pref-height: 37.056; -fx-max-height: 37.056;
+    -fx-background-color: linear-gradient(to bottom, #08b57b 0%, #08b57b 44.44%, black 44.44%,
+        black 55.56%, #08b57b 55.56%, #08b57b 77.78%, black 77.78%, black 88.89%, #08b57b 88.89%);
+}
+.tag-overflow {
+    -fx-min-width: 38.429; -fx-pref-width: 38.429; -fx-max-width: 38.429;
+    -fx-min-height: 41.173; -fx-pref-height: 41.173; -fx-max-height: 41.173;
+    -fx-background-color: linear-gradient(to right, #94ef18 0%, #94ef18 45%, black 45%, black 55%,
+        #94ef18 55%, #94ef18 77%, black 77%, black 87%, #94ef18 87%);
+}
