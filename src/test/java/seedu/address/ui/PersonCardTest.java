@@ -63,7 +63,7 @@ public class PersonCardTest extends FxTestSupport {
             assertEquals("Maths (Mon 09:00), H2 Chemistry (Mon 09:00)", subjects.getText());
             assertEquals("Subjects: Maths (Mon 09:00), H2 Chemistry (Mon 09:00)",
                     subjects.getTooltip().getText());
-            assertEquals(4, card.getRoot().getChildrenUnmodifiable().size(), "Keep the compact row layout");
+            assertEquals(3, card.getRoot().getChildrenUnmodifiable().size(), "Index, name and subjects only");
 
             Person edited = new PersonBuilder(student).withTags("Updated").withNotes("Updated note").build();
             assertProfileDetails(new PersonCard(edited, 1), "updated", "Updated note");

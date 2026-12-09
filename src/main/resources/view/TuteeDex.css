@@ -110,22 +110,22 @@
     -fx-background-color: black;
     -fx-border-color: transparent;
     -fx-border-width: 1;
-    -fx-padding: 0 16 0 4;
-    -fx-spacing: 10;
+    -fx-padding: 3.529 12.1 0 12.1;
+    -fx-spacing: 18.15;
     -fx-alignment: center-left;
     -fx-min-height: 37;
     -fx-pref-height: 37;
     -fx-max-height: 37;
 }
 .person-card .label { -fx-text-fill: white; -fx-font-size: 18px; }
+.person-card .balance-owed { -fx-text-fill: #ff5248; }
+.person-card #id:selected, .list-cell:selected .person-card #id { -fx-text-fill: #94ef18; }
 .tooltip {
     -fx-font-family: "Pixel Code Regular";
     -fx-font-weight: normal;
     -fx-font-style: normal;
     -fx-font-size: 18px;
 }
-.student-icon { -fx-background-color: #94ef18; -fx-min-width: 52; -fx-pref-width: 52;
-    -fx-max-width: 52; -fx-min-height: 31; -fx-pref-height: 31; -fx-max-height: 31; }
 .scroll-bar:vertical { -fx-background-color: #007352; -fx-pref-width: 14; -fx-padding: 0; }
 .scroll-bar:vertical .track { -fx-background-color: black; -fx-background-insets: 0 3; }
 .scroll-bar .thumb { -fx-background-color: #94ef18; -fx-background-radius: 0; -fx-background-insets: 0; }
