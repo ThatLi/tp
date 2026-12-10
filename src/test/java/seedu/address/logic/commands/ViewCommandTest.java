@@ -105,6 +105,6 @@ public class ViewCommandTest {
                         .map(Object::toString).collect(Collectors.joining(", ")))
                 + "\nTags: " + (person.getTags().isEmpty() ? "Not specified" : person.getTags().stream()
                         .map(tag -> tag.tagName).sorted().collect(Collectors.joining(", ")))
-                + "\nNotes: " + person.getNotes(), false, false, CommandResult.ListPresentation.UNCHANGED);
+                + "\nNotes: " + person.getNotes(), person);
     }
 }

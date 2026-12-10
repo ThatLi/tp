@@ -98,6 +98,109 @@ public class MainWindowTest extends FxTestSupport {
     }
 
     @Test
+    public void display_resize_preservesColumnRatioWithoutScalingFontsOrHeights() throws Exception {
+        runOnFxThread(() -> {
+            Person original = logic.getFilteredPersonList().getFirst();
+            logic.model.setPerson(original, new PersonBuilder(original).withSubjects("Maths", "Science", "English")
+                    .withTags("Revision", "House", "Sec 3").build());
+            enterCommand("list");
+            double initialHeight = 0;
+            double initialFieldsHeight = 0;
+            for (int width : new int[] {600, 726, 1200}) {
+                root.resize(width, 700);
+                root.applyCss();
+                root.layout();
+                root.layout();
+                ScrollPane detail = (ScrollPane) root.lookup("#detailCardPlaceholder");
+                Region students = (Region) root.lookup("#personListPanelPlaceholder");
+                assertEquals(269.0 / 411, detail.getWidth() / students.getWidth(), 0.01);
+                var cardBounds = detail.getContent().getBoundsInLocal();
+                assertEquals(detail.getViewportBounds().getWidth(), cardBounds.getWidth(), 1);
+                var fields = root.lookup(".detail-fields");
+                double fieldsHeight = fields.localToScene(fields.getBoundsInLocal()).getHeight();
+                if (initialHeight == 0) {
+                    initialHeight = cardBounds.getHeight();
+                    initialFieldsHeight = fieldsHeight;
+                }
+                assertEquals(initialHeight, cardBounds.getHeight(), 1);
+                assertEquals(initialFieldsHeight, fieldsHeight, 1);
+                assertEquals(24.704, ((Label) root.lookup("#detailName")).getFont().getSize(), 0.001);
+                var firstRow = root.lookup(".person-card");
+                assertEquals(firstRow.localToScene(firstRow.getBoundsInLocal()).getMinY(),
+                        detail.getContent().localToScene(cardBounds).getMinY(), 1);
+            }
+            root.resize(1200, 900);
+            root.layout();
+            ScrollPane tallerDetail = (ScrollPane) root.lookup("#detailCardPlaceholder");
+            assertTrue(tallerDetail.getContent().getBoundsInLocal().getHeight() > initialHeight);
+            root.resize(1200, 480);
+            root.layout();
+            ScrollPane detail = (ScrollPane) root.lookup("#detailCardPlaceholder");
+            assertTrue(detail.getContent().getBoundsInLocal().getHeight() > detail.getViewportBounds().getHeight());
+        });
+    }
+
+    @Test
+    public void viewCommand_selectsDetailsAndColorsSelectedIndexAndUnpaidNames() throws Exception {
+        runOnFxThread(() -> {
+            enterCommand("view 2");
+            root.applyCss();
+            ListView<?> list = (ListView<?>) root.lookup("#personListView");
+            assertEquals(1, list.getSelectionModel().getSelectedIndex());
+            assertEquals(BENSON.getName().fullName, ((Label) root.lookup("#detailName")).getText());
+            for (var node : list.lookupAll(".person-card")) {
+                Label index = (Label) node.lookup("#id");
+                Label name = (Label) node.lookup("#name");
+                assertEquals(Color.web(index.getText().equals("002") ? "#94ef18" : "white"), index.getTextFill());
+                assertEquals(Color.web(index.getText().equals("002") ? "#ff5248" : "white"), name.getTextFill());
+            }
+            enterCommand("view 1");
+            assertEquals(0, list.getSelectionModel().getSelectedIndex());
+            enterCommand("view 99");
+            assertEquals(ALICE.getName().fullName, ((Label) root.lookup("#detailName")).getText());
+
+            addScheduledSubjects();
+            enterCommand("list -subjects");
+            enterCommand("view 2");
+            root.applyCss();
+            assertNotNull(root.lookup(".subject-group-panel"));
+            assertEquals(BENSON.getName().fullName, ((Label) root.lookup("#detailName")).getText());
+            for (var node : root.lookupAll(".person-card")) {
+                Label index = (Label) node.lookup("#id");
+                assertEquals(Color.web(index.getText().equals("002") ? "#94ef18" : "white"), index.getTextFill());
+            }
+            enterCommand("list");
+            enterCommand("sort slot/asc");
+            enterCommand("view 2");
+            ListView<?> lessons = (ListView<?>) root.lookup(".lesson-list-panel");
+            assertEquals(1, lessons.getSelectionModel().getSelectedIndex());
+            String selectedName = logic.getFilteredPersonList().get(1).getName().fullName;
+            assertEquals(selectedName, ((Label) root.lookup("#detailName")).getText());
+            enterCommand("paid 2");
+            root.applyCss();
+            assertEquals("PAID", ((Label) root.lookup("#detailBalance")).getText());
+            for (var node : root.lookupAll(".person-card")) {
+                assertEquals(Color.WHITE, ((Label) node.lookup("#name")).getTextFill());
+            }
+        });
+    }
+
+    @Test
+    public void display_selectionAndFiltering_updateDetailCard() throws Exception {
+        runOnFxThread(() -> {
+            root.applyCss();
+            root.layout();
+            ListView<?> view = (ListView<?>) root.lookup("#personListView");
+            view.getSelectionModel().select(1);
+            assertEquals(BENSON.getName().fullName, ((Label) root.lookup("#detailName")).getText());
+            enterCommand("find NobodyMatchesThisName");
+            assertNull(root.lookup("#detailPhone"));
+            enterCommand("list");
+            assertEquals(ALICE.getName().fullName, ((Label) root.lookup("#detailName")).getText());
+        });
+    }
+
+    @Test
     public void background_anchoredBelowSummary_keepsFixedTileSizeWhenWindowResizes() throws Exception {
         runOnFxThread(() -> {
             root.applyCss();

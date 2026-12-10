@@ -29,7 +29,7 @@ TuteeDex is a **desktop application for private tutors to keep student details, 
    when you start it. Starting it this way makes that the home folder. If you start it from another folder, for example
    with `java -jar C:\Apps\TuteeDex.jar`, it uses that other folder instead.<br>
    A GUI similar to the one below should appear in a few seconds. Note how the app contains some sample data.<br>
-   ![TuteeDex showing six sample students in the Pixel Code interface](images/Ui.png)
+   ![TuteeDex with Alex selected in the detail Card beside six starter student rows](images/Ui.png)
 
    On a first launch without a data file, six fictional sample students demonstrate weekly
    Maths, English and Science lessons, tags, notes and mixed balances. The result box shows
@@ -80,11 +80,33 @@ The bar at the bottom of the window has two buttons:
   to run `find Alex`. The button does not run the search by itself.
 * The red pixel **X** button closes TuteeDex, the same as the `exit` command.
 
-The student name and subject fields resize with the window, sharing their available
-width in a 3:2 ratio. Text that does not fit ends with `…`; widen the window to see
-more text, or hover over a name or subject to read its full tooltip. Subjects and
-lesson times are aligned to the right. The tiled background stays at a fixed scale
-as the window is resized.
+### Student display and selection
+
+The detail Card on the left shows the selected student's name, phone, address, start
+date, balance, subjects and tags. The compact Person rows on the right show each
+student's index, name and subjects. The first student is selected initially; an empty
+list shows `Select a student` in the Card.
+
+* Run `view INDEX`, click a Person row, or select it with the keyboard to update the Card.
+  The selected student's printed index is green. In subject groups, all occurrences of
+  that student's shared index are highlighted.
+* A student's name is red while they owe money, whether or not they are selected.
+  Names with zero balance are white. The Card shows a red dollar amount when money is
+  owed and green `PAID` when the balance is zero.
+* The Card shows up to two subjects. With more than two, it shows the first subject
+  and green stripes for the remaining subjects. It shows up to two tags, with lime
+  stripes when more are present. Hover over a field or overflow marker for its full
+  text, or use `view INDEX` to read every subject, lesson schedule, tag and note in the
+  result box. An unspecified subject is shown as `Not specified`.
+* The Card and list keep roughly a 40:60 width split when the window is resized.
+  Horizontal resizing changes widths without enlarging fonts or section heights.
+  In a shorter window, scroll inside the Card to reach its lower sections; the list
+  scrolls separately.
+
+Within each compact row, the name and subject fields share their available width in
+a 3:2 ratio. Text that does not fit ends with `…`; widening the window reveals more
+text. Subjects and lesson times are aligned to the right. The tiled background stays
+at a fixed scale as the window is resized.
 
 <box type="info" seamless>
 
@@ -199,16 +221,27 @@ Examples:
 
 Format: `view INDEX`
 
-Displays the name, phone, address, start date, outstanding amount, subjects with their weekly lesson
-day and start time, tags, and notes
-of the student at `INDEX` in the currently displayed list. A student with no
-note has an empty `Notes:` value. The index must be a positive integer and
-refer to a displayed student; otherwise, the command shows an error.
-Viewing a profile does not change student data or the current list.
+Selects the student at `INDEX`, highlights their printed index in green, and updates
+the detail Card. It also prints their complete profile in the result box: name, phone,
+address, start date, outstanding amount in SGD, subjects with weekly lesson days and
+start times, tags, and notes. A student with no note has an empty `Notes:` value.
+Scroll the result box to read text beyond the two visible lines.
 
-Each contact card displays the student's index, name, and subjects. Long names and
-subjects are shortened to fit the compact card. Hover over a card to see the
-remaining profile details, or use `view INDEX` to display the complete profile.
+The index must be a positive integer referring to a student in the current list.
+An invalid index shows an error and leaves the current Card and selection unchanged.
+In the normal and lesson-sorted lists, selecting a different student brings that row
+into view. Subject groups keep their scroll position and highlight the student's
+shared index wherever it appears. Viewing does not change student data, filters,
+sort order or the current list mode.
+
+You can also click a row. With the normal or lesson-sorted list focused, use Up/Down
+to select a row. In subject groups, Tab to a row and press Enter or Space. Clicking a
+row updates the Card; `view INDEX` additionally prints the full profile in the result box.
+
+![The view command selects Bernice's row and shows PAID in the detail Card](images/ViewStudent.png)
+
+_`view 2` on the starter data selects Bernice Yu. Her index is green and her zero
+balance appears as `PAID`; students who owe money still have red names._
 
 ### Exporting students: `export`
 
@@ -323,7 +356,8 @@ with `-summary`, `-archived`, or `s/`/`t/` filters.
 * If no active student has a subject, the group area shows `No subjects found for the active contacts.`
 ![Students grouped by subject, with each student's lesson day and time aligned to the right](images/ListSubjects.png)
 
-_`list -subjects` on the sample data: students grouped under the English, Maths and Science headings._
+_`list -subjects` on the starter data: students grouped under English, Maths and Science.
+Bernice Yu is selected, with index `002` highlighted._
 
 **When does the grouped display stay?**
 
@@ -469,7 +503,8 @@ Records a full or partial payment for the student at the specified displayed ind
 
 Format: `paid INDEX [AMOUNT]`
 
-* `paid INDEX` clears the student's outstanding balance.
+* `paid INDEX` clears the student's outstanding balance. Their name returns to white;
+  if they are selected, the Card shows green `PAID`. The result box still reports an SGD amount.
 * `paid INDEX AMOUNT` reduces the balance by `AMOUNT`. The amount must be positive and have at most two decimal places.
   Otherwise TuteeDex shows `Amount must be a positive number with at most two decimal places, such as 50 or 20.50.`
   An amount of `0` shows `Amount must be greater than 0.`
@@ -530,9 +565,12 @@ Format: `delete INDEX`, then `delete confirm`
 
 ![Delete preview](images/DeletePreview.png)
 
-_`delete 4` on the sample data previews David Li; the result box is scrolled to show the confirmation instruction._
+_After `view 4` selects David Li, `delete 4` previews his deletion. The result box
+is scrolled to the confirmation instruction; no student has been deleted._
 
 Scroll within the result box if needed to read the full preview and confirmation instruction.
+Deletion uses the index you type, not the highlighted row. A deletion preview keeps
+the Card's current selection; use `view INDEX` first if you want the same profile in the Card.
 
 * `INDEX` is the position in the currently displayed student list, counting from 1, including search results.
 * `INDEX` must be one positive integer, such as `1`, `2`, or `3`.

@@ -1,6 +1,7 @@
 package seedu.address.ui;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
@@ -10,6 +11,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import seedu.address.model.person.Person;
 import seedu.address.model.sort.LessonRow;
 
 /** Displays one representative lesson per sorted student, numbered in the displayed order. */
@@ -18,7 +20,14 @@ public class LessonListPanel {
 
     /** Creates a snapshot in the same student order used by indexed commands. */
     public LessonListPanel(List<LessonRow> students) {
+        this(students, person -> { });
+    }
+
+    /** Creates a sorted list that reports the selected student. */
+    public LessonListPanel(List<LessonRow> students, Consumer<Person> onSelection) {
         root = new ListView<>(FXCollections.observableArrayList(students));
+        root.getSelectionModel().selectedItemProperty().addListener((observable, oldLesson, lesson) ->
+                onSelection.accept(lesson == null ? null : lesson.person()));
         root.getStyleClass().add("lesson-list-panel");
         root.setPlaceholder(new Label("No students to display."));
         root.setCellFactory(list -> new LessonCell());
@@ -26,6 +35,20 @@ public class LessonListPanel {
 
     public Region getRoot() {
         return root;
+    }
+
+    /** Selects the representative lesson for the requested student. */
+    public void selectPerson(Person person) {
+        for (int index = 0; index < root.getItems().size(); index++) {
+            if (root.getItems().get(index).person().equals(person)) {
+                if (root.getSelectionModel().getSelectedIndex() != index) {
+                    root.getSelectionModel().select(index);
+                    root.scrollTo(index);
+                }
+                return;
+            }
+        }
+        root.getSelectionModel().clearSelection();
     }
 
     private class LessonCell extends ListCell<LessonRow> {

@@ -4,10 +4,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.testutil.TypicalPersons.ALICE;
+import static seedu.address.testutil.TypicalPersons.BENSON;
 
 import org.junit.jupiter.api.Test;
 
 public class CommandResultTest {
+    @Test
+    public void viewResult_carriesSelectionWithoutSwitchingListMode() {
+        CommandResult result = new CommandResult("feedback", ALICE);
+        assertEquals(ALICE, result.getPersonToView().orElseThrow());
+        assertEquals(CommandResult.ListPresentation.UNCHANGED, result.getListPresentation());
+        assertEquals(result, new CommandResult("feedback", ALICE));
+        assertEquals(result.hashCode(), new CommandResult("feedback", ALICE).hashCode());
+        assertNotEquals(result, new CommandResult("feedback", BENSON));
+        assertNotEquals(result, new CommandResult("feedback", CommandResult.ListPresentation.UNCHANGED));
+        assertTrue(new CommandResult("feedback").getPersonToView().isEmpty());
+    }
+
     @Test
     public void equals() {
         CommandResult commandResult = new CommandResult("feedback");
@@ -58,7 +72,8 @@ public class CommandResultTest {
         String expected = CommandResult.class.getCanonicalName() + "{feedbackToUser="
                 + commandResult.getFeedbackToUser() + ", showHelp=" + commandResult.isShowHelp()
                 + ", exit=" + commandResult.isExit()
-                + ", listPresentation=" + commandResult.getListPresentation() + "}";
+                + ", listPresentation=" + commandResult.getListPresentation()
+                + ", personToView=" + commandResult.getPersonToView().orElse(null) + "}";
         assertEquals(expected, commandResult.toString());
     }
 

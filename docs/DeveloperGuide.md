@@ -86,12 +86,15 @@ The **API** of this component is specified in [`Ui.java`](https://github.com/AY2
 * `ResultDisplay` shows either the TOTAL/PAID summary or command feedback, preserving line breaks. Feedback containing a line break or exceeding the normal display width switches to a wrapping two-line display, with vertical scrolling for additional text. Resizing re-evaluates the available width. Both feedback modes use the same font and size. Result displays have no tooltip.
 * `PersonListPanel` displays the filtered `ObservableList<Person>` obtained from `Logic`. Its custom `PersonListViewCell` creates a `PersonCard` for each non-empty cell, so changes to the observable list update the displayed students.
 * `MainWindow` puts one of three panels in the list area, based on the `ListPresentation` of each `CommandResult`. `PersonListPanel` is the normal list. `SubjectGroupPanel` shows `list -subjects`; it uses `SubjectGrouping` to group the displayed students under each subject, and each student keeps one shared index. `LessonListPanel` replaces the normal list when the current sort uses `slot/`, with one row per student showing that student's next lesson. Both are rebuilt from `Logic` after each command that changes the list.
-* `PersonCard` shows a three-digit, zero-padded list index, the student's name, and subjects. After reserving the icon, index, spacing, and insets, width bindings divide the remaining space between the name and subject labels in a 3:2 ratio. JavaFX adds trailing `…` only when the text exceeds the label width; the underlying text remains complete. Tooltips expose the full profile and subjects, and accessible text includes the profile details. Grouped and lesson-sorted rows let the card grow while keeping the separate lesson-time label at the right edge.
+* `StudentDetailCard` builds the selected student's profile in JavaFX code. `MainWindow` owns one Card beside the current list panel, inside an independently scrolling `ScrollPane`. A two-column `GridPane` keeps the Card/list widths at 39.56%/60.44%, with their top edges aligned. `fitToWidth` and `fitToHeight` let the Card fill the available column; its 360px minimum height allows scrolling in short windows. Horizontal resizing changes field and tag widths without scaling fonts, icons or section heights. The name grows into the header's spare width while the balance reserves its text width.
+* The Card shows name, phone, a two-line address, start date, balance, subjects and tags. A zero balance is green `PAID`; a nonzero balance is a red dollar amount. Two subjects fit in the subject area; more than two produce the first subject and an overflow marker. At most two tags are shown, followed by a marker if needed. Fields and markers have tooltips; the Card's wrapping tooltip and accessible text retain the full profile, including notes. `showPerson(null)` clears old fields and the previous profile tooltip and shows `Select a student`.
+* `PersonCard` shows a three-digit, zero-padded list index, the student's name, and subjects. After reserving the index, spacing and insets, width bindings divide the remaining space between the name and subject labels in a 3:2 ratio. JavaFX adds trailing `…` only when text exceeds the label width; the underlying text remains complete. Tooltips and accessible text retain the full profile. Names with nonzero balances have the `balance-owed` style. The selected index is green; this state is independent of whether the name is red. Grouped and lesson-sorted rows keep their separate lesson-time label at the right edge.
+* All three list panels report selection through a `Consumer<Person>` callback to `MainWindow.showSelectedPerson`. The window keeps the selected immutable `Person`, updates the detail Card when it changes, and calls the active panel's `selectPerson`. Normal and lesson-sorted panels use their `ListView` selection model and reveal a newly selected row. Subject groups call `PersonCard.setSelected` on every occurrence of the selected student, without moving the scroll position. On a list refresh, the window keeps the matching student by `isSamePerson` when possible, otherwise selecting the first result or clearing the Card for an empty list.
 * `CommandBox` accepts commands at the bottom of the window. The FIND button calls `prepareFind()`, which turns the current input into a `find` command: blank input becomes `find `, existing text such as `Amy` becomes `find Amy`, and input that already starts with `find ` is kept. It then focuses the input and moves the caret to its end without executing a command.
 * `CommandBox` also keeps a history of the commands entered in this session. Up shows the previous command and Down the next one; going past the newest command restores the text that was being typed. A command is not added again if it repeats the one before it. The history is not saved when the app closes.
 * The exit button and `exit` command close the application window. Help is available through the `help` command and F1, using a `HelpWindow` created with `MainWindow` and reused when requested.
 
-`MainWindow`, `CommandBox`, `ResultDisplay`, `PersonListPanel`, `PersonCard`, and `HelpWindow` inherit from the abstract `UiPart<T>` class. `SubjectGroupPanel` and `LessonListPanel` build their JavaFX nodes in code and reuse `PersonCard` for each student. `UiPart` loads an FXML layout, sets the controller, and exposes the root JavaFX object through `getRoot()`. `StatusBarFooter` and its FXML file remain in the source tree, but the current `MainWindow` does not instantiate or display a status bar; it is omitted from the diagram above.
+`MainWindow`, `CommandBox`, `ResultDisplay`, `PersonListPanel`, `PersonCard`, and `HelpWindow` inherit from the abstract `UiPart<T>` class. `SubjectGroupPanel`, `LessonListPanel`, and `StudentDetailCard` build their JavaFX nodes in code; the two list panels reuse `PersonCard` for each student. `UiPart` loads an FXML layout, sets the controller, and exposes the root JavaFX object through `getRoot()`. `StatusBarFooter` and its FXML file remain in the source tree, but the current `MainWindow` does not instantiate or display a status bar; it is omitted from the diagram above.
 
 The layouts are defined in `src/main/resources/view`. For example, [`MainWindow.fxml`](https://github.com/AY2627S1-CS2103T-F13-2/tp/tree/master/src/main/resources/view/MainWindow.fxml) defines the main layout and loads `TuteeDex.css`, while `PersonListCard.fxml` defines the layout for `PersonCard`. The main window also loads the bundled pixel fonts. `HelpWindow` has its own FXML layout and stylesheet.
 
@@ -109,12 +112,15 @@ following sizes in JavaFX pixels:
 | --- | --- |
 | Main title, help title, TOTAL/PAID labels and counts | 32px |
 | Header date and time | 24px |
+| Detail Card name, balance, fields, subjects and tags | 24.704px |
 | Help command format boxes | 28px |
-| Student index, name and subjects; subject group headings | 18px |
+| Person row index, name and subjects; subject group headings | 18px |
 | Normal and wrapped feedback; help guide message and link; all tooltips | 18px |
 | Command input and placeholder; lesson slots; grouped empty-state message | 16px |
 
-These sizes follow the same half-size scale as the 1440px Figma component designs.
+The existing main-window sizes follow the half-size scale of the 1440px Figma designs;
+the detail Card uses the typography of its Display instance. These sizes do not scale
+when only the window width changes.
 The header arrows keep their Press Start 2P font, and image-only buttons retain their
 image assets. Both windows use Pixel Code as their default font, including popup
 tooltips. The original Pokemon Pixel Font is no longer loaded or bundled.
@@ -127,7 +133,7 @@ at fractional display scales. FIND and exit are image-only buttons with transpar
 backgrounds, accessible labels, and tooltips. The application and documentation use
 the TuteeDex icon.
 
-![Current main window with Pixel Code text, responsive student fields, and image-only buttons](images/Ui.png)
+![Current main window with a selected detail Card and red names for unpaid students](images/Ui.png)
 
 `HelpWindow` renders command formats as wrapping JavaFX labels in a scroll pane,
 with full text in tooltips. Each label grows to fit its wrapped content, and the
@@ -147,10 +153,11 @@ The following sequence diagram shows submission of a successful `list` command a
 
 1. When Enter is pressed, `CommandBox` ignores an empty string; otherwise, it passes the input to its `CommandExecutor`. `MainWindow` supplies this callback as `this::executeCommand`, keeping `CommandBox` independent of `Logic`.
 1. `MainWindow` calls `Logic.execute(commandText)` and displays the returned `CommandResult` feedback. For a successful `list` command, it then replaces that feedback with the TOTAL/PAID summary. `showListSummary()` reads the filtered list: TOTAL is its size, and PAID counts students whose outstanding amount equals `OutstandingAmount.ZERO`. The summary is calculated at startup and after successful `list` commands; it is not continuously bound to list changes.
+1. After refreshing the list presentation, `MainWindow` checks `CommandResult.getPersonToView()`. A successful `ViewCommand` supplies the target `Person` with `ListPresentation.UNCHANGED`, so the Card and row selection change while the existing list mode, filter and order are retained. The command still prints the complete profile and does not save student data. Invalid View commands throw before a selection result is returned.
 1. `MainWindow` also checks the result's help and exit flags. Help opens or focuses the existing `HelpWindow`; exit saves the current window size and position through `Logic.setGuiSettings()`, then hides the help and main windows. The exit button uses the same exit handler, and F1 uses the help handler.
 1. When execution succeeds, `CommandBox` clears the input. If `Logic` throws a `CommandException` or `ParseException`, `MainWindow` displays the exception message and rethrows it. `CommandBox` retains the input and applies its error style, which is removed when the text next changes.
 
-The sequence diagram omits error handling, help/exit flag handling, and the observable list's JavaFX cell updates for clarity.
+The sequence diagram omits error handling, help/exit flags, detail Card/row selection updates, and the observable list's JavaFX cell updates for clarity.
 
 For List commands, text such as `Listed N contacts.`, `No contacts match the specified subjects.`,
 `No contacts match the specified tags.`, and `No archived contacts.` remains in the `CommandResult`
@@ -175,7 +182,9 @@ It parses command text into a `Command`, executes the command against the model,
 `DeleteCommand` represents the concrete command subclasses in this diagram; its note lists other examples.
 Command-specific parser classes and utility classes are omitted here. `CommandResult` carries feedback, the
 `showHelp` and `exit` flags, and a `ListPresentation` (`CONTACTS`, `SUBJECT_GROUPS`, `UNCHANGED` or `REFRESH`)
-that tells `MainWindow` which list panel to show. `LogicManager` also holds `pendingDelete`, the deletion
+that tells `MainWindow` which list panel to show. It also exposes an optional `Person` through
+`getPersonToView()`: View supplies a student while other results leave it empty. The UI consumes this
+selection without changing the model or saving data. `LogicManager` also holds `pendingDelete`, the deletion
 previewed by the previous command, if any.
 
 Deleting a student takes two commands. `delete 1` only previews: `DeleteCommand` checks the index, returns the
@@ -971,9 +980,14 @@ Using the students above:
 
 1. Run `list`, then `view 2`.<br>
    Expected: Bob's full profile, including `Outstanding amount: SGD 120.50` and `Subjects: Physics (Tue 10:00)`.
-   The list does not change.
+   The detail Card shows Bob, index `002` is green, and his row name is red while he owes money.
+   The list mode, order and filter do not change; the selected row is brought into view in an ungrouped list.
 2. Run `view 0`, then `view 9`.<br>
    Expected: The first shows an invalid command format error, and the second says no student is at that index.
+   Bob remains selected in the Card and list.
+3. Click the other student, then run `view 2` again.<br>
+   Expected: The Card follows both selections. Only the current student's index is green; owing names stay red.
+   Selecting by mouse does not replace the result-box feedback.
 
 ### Deleting a student
 
@@ -1225,6 +1239,34 @@ Use a fresh copy of the app in an empty folder so these checks do not affect rea
 6. Select the matching pixel close button in the main window. Expect the application
    to exit and retain its window size and position on the next launch.
 
+### Detail Card layout, balances and selection
+
+Use a disposable starter-data book. The six sample students are sufficient for the first checks.
+
+1. Run `list`, then `view 2`.<br>
+   Expected: Bernice Yu is selected, index `002` is green, her name is white and the Card shows green `PAID`.
+   Alex, Charlotte and Irfan have red row names because they owe money. View's result text still includes
+   `Outstanding amount: SGD 0.00`; the Card's `PAID` label is a display choice, not a stored value.
+2. Run `view 1`, `paid 1`, then `charge 1 20`.<br>
+   Expected: Alex's Card changes from a red amount to green `PAID`, then red `$20`. His row name changes
+   between red and white with the balance. The selected index remains green independently of the name color.
+3. Run `edit 1 s/Maths day/MON time/15:30 s/English day/TUE time/16:00 s/Science day/WED time/17:00 t/Secondary t/Revision t/Exam`, then `view 1`.<br>
+   Expected: The Card shows one subject with a green overflow marker, and two tags with a lime marker.
+   Hover to read the hidden values, or scroll View's result text for the full profile and notes.
+   With exactly two subjects there are two subject rows and no subject overflow marker.
+4. Run `list -subjects`, then `view 2`. Scroll the grouped list and run `view 1`.<br>
+   Expected: The Card shows Alex, who now takes three subjects. Every occurrence of their shared index is green;
+   the grouped panel and its scroll position stay in place. Tab to another row and press Enter or Space
+   to select it. Apply `sort slot/asc` and check that selection still identifies the same student.
+5. With window height unchanged, compare widths near 600, 960 and 1200 logical pixels.<br>
+   Expected: The columns retain an approximately 40:60 split. The Card stays aligned with the first Person
+   row; fonts, icons and section heights stay fixed. More name/address/tag text is visible when widened.
+   Increase the window height: the outer Card grows. At a short height, scroll inside the Card to reach tags;
+   scrolling the student list remains independent. Repeat at the display scales in the NFRs.
+6. Run `find NobodyMatchesThisName`.<br>
+   Expected: The Card shows `Select a student`, with no stale profile fields or tooltip. Run `list` to restore
+   the students and select the first result. An invalid `view` leaves the current selection intact.
+
 ### Header clock and command results
 
 1. Compare the header date and time with the computer's local clock. Expect a two-digit
@@ -1245,8 +1287,8 @@ Use a fresh copy of the app in an empty folder so these checks do not affect rea
    and ready to edit or submit; the button must not execute the search itself.
 8. Check the main and help windows on a computer without Pixel Code installed.
    Expect the bundled font to render as shown in the screenshots. In the main window,
-   expect a 32px title and summary, 24px date/time, 18px student text and subject
-   headings, and 16px command input and lesson slots. Short and wrapped feedback
+   expect a 32px title and summary, 24px date/time, 18px Person row text and subject
+   headings, 24.704px detail Card text, and 16px command input and lesson slots. Short and wrapped feedback
    should both use 18px text. Hover over student names, subjects, help command formats,
    and the FIND/close buttons; expect 18px Pixel Code tooltips with the full text.
    Header arrows should retain their Press Start 2P font.

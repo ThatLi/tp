@@ -45,7 +45,7 @@ public class ViewCommand extends Command {
                 personToDisplay.getName(), personToDisplay.getPhone(), personToDisplay.getAddress(),
                 personToDisplay.getStartDate(), personToDisplay.getOutstandingAmount().toCurrencyString(),
                 Messages.formatSubjects(personToDisplay), Messages.formatTags(personToDisplay),
-                personToDisplay.getNotes()), CommandResult.ListPresentation.UNCHANGED);
+                personToDisplay.getNotes()), personToDisplay);
     }
 
     // Only shows information, so it must not overwrite a data file that failed to load.

@@ -112,8 +112,8 @@ public class SubjectGroupPanelTest extends FxTestSupport {
                 VBox entries = (VBox) section.getChildren().get(1);
                 HBox row = (HBox) entries.getChildren().getFirst();
                 HBox card = (HBox) row.getChildren().getFirst();
-                assertEquals("001", ((Label) card.getChildren().get(1)).getText());
-                assertEquals(index == 0 ? "Maths" : "Physics", ((Label) card.getChildren().get(3)).getText());
+                assertEquals("001", ((Label) card.lookup("#id")).getText());
+                assertEquals(index == 0 ? "Maths" : "Physics", ((Label) card.lookup("#subjects")).getText());
             }
         });
     }
